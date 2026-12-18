@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>alalash beauty｜線上預約</title>
+<meta name="claude:search" content="日式無印良品風格的美容小店線上預約頁。可選擇服務項目、在當月行事曆挑日期與時段、填寫姓名電話後透過 LINE 傳送預約。米白與原木色調，頁尾有 LINE 與 IG 圖示。">
+<meta name="description" content="alalash beauty 線上預約｜臉部療癒、睫毛管理、蘊睫管理、日式耳貼、3D熨眼、耳燭紓壓">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f5f2eb; --card:#fbfaf6; --kraft:#e7dfd1; --line:#d9d1c3;
+  --ink:#3d3a35; --sub:#8a8479; --accent:#7d1a1d; --wood:#b49a7a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"Noto Sans TC",sans-serif;font-weight:300;line-height:1.9;letter-spacing:.06em}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:10}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.logo{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:400;letter-spacing:.12em}
+.logo small{font-family:"Noto Sans TC";font-size:11px;color:var(--sub);margin-left:10px;letter-spacing:.2em}
+nav a{font-size:13px;color:var(--sub);margin-left:28px;transition:color .2s}
+nav a:hover{color:var(--accent)}
+
+/* hero */
+.hero{padding:96px 0 80px;text-align:center}
+.hero .en{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--wood);font-size:18px;letter-spacing:.3em}
+.hero h1{font-family:"Noto Serif TC",serif;font-weight:300;font-size:34px;letter-spacing:.35em;margin:18px 0 22px}
+.hero p{color:var(--sub);font-size:14px;letter-spacing:.2em}
+.hero .rule{width:1px;height:56px;background:var(--line);margin:40px auto 0}
+
+/* sections */
+section{padding:56px 0}
+.sec-title{display:flex;align-items:baseline;gap:16px;margin-bottom:32px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.sec-title .no{font-family:"Cormorant Garamond",serif;font-size:30px;color:var(--wood);font-weight:300}
+.sec-title h2{font-family:"Noto Serif TC",serif;font-weight:400;font-size:20px;letter-spacing:.25em}
+.sec-title span.en{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:14px;color:var(--sub);margin-left:auto;letter-spacing:.2em}
+
+/* services */
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.svc{background:var(--card);border:1px solid var(--line);padding:28px 22px 24px;text-align:left;transition:all .25s;position:relative}
+.svc:hover{border-color:var(--wood)}
+.svc .ic{width:34px;height:34px;color:var(--wood);margin-bottom:14px}
+.svc h3{font-family:"Noto Serif TC",serif;font-weight:400;font-size:17px;letter-spacing:.2em}
+.svc .en{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:13px;color:var(--sub);letter-spacing:.12em}
+.svc p{font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.8}
+.svc .dur{font-size:12px;margin-top:14px;color:var(--ink);border-top:1px dashed var(--line);padding-top:10px}
+.svc.on{border-color:var(--accent);background:#fff}
+.svc.on::after{content:"✓";position:absolute;top:14px;right:16px;color:var(--accent);font-size:14px}
+
+/* calendar */
+.booking{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.panel{background:var(--card);border:1px solid var(--line);padding:26px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.cal-head .m{font-family:"Noto Serif TC",serif;font-size:18px;letter-spacing:.2em}
+.cal-head .m small{font-family:"Cormorant Garamond",serif;font-size:14px;color:var(--sub);margin-left:8px;font-style:italic}
+.cal-nav{width:30px;height:30px;border:1px solid var(--line);font-size:13px;color:var(--sub)}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .w{font-size:11px;color:var(--sub);padding-bottom:8px;letter-spacing:.1em}
+.grid .w.sun{color:var(--accent)}
+.day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-family:"Cormorant Garamond",serif;font-size:17px;border:1px solid transparent;transition:all .2s}
+.day.ok:hover{border-color:var(--wood)}
+.day.off{color:#c9c2b6;cursor:default;text-decoration:line-through;text-decoration-color:#ddd5c8}
+.day.today{border-bottom:1px solid var(--wood)}
+.day.on{background:var(--ink);color:var(--paper)}
+.legend{display:flex;gap:18px;font-size:11px;color:var(--sub);margin-top:16px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+
+.slot-date{font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.15em;margin-bottom:6px}
+.hint{font-size:12px;color:var(--sub);margin-bottom:16px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{border:1px solid var(--line);padding:9px 0;font-family:"Cormorant Garamond",serif;font-size:17px;background:var(--paper);transition:all .2s}
+.slot:hover:not(:disabled){border-color:var(--wood)}
+.slot:disabled{color:#c9c2b6;text-decoration:line-through;cursor:default;background:transparent}
+.slot.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.period{font-size:11px;color:var(--sub);letter-spacing:.2em;margin:14px 0 8px}
+.period:first-child{margin-top:0}
+
+/* form */
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+label{font-size:12px;color:var(--sub);letter-spacing:.15em;display:block;margin-bottom:6px}
+input,textarea{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 2px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border .2s}
+input:focus,textarea:focus{border-color:var(--wood)}
+textarea{resize:vertical;min-height:44px}
+.full{grid-column:1/-1}
+.summary{grid-column:1/-1;background:var(--kraft);padding:18px 22px;font-size:13.5px;line-height:2.1}
+.summary b{font-weight:500;display:inline-block;width:5.5em;color:var(--sub);font-size:12px;letter-spacing:.2em}
+.summary .empty{color:var(--sub)}
+.submit{grid-column:1/-1;justify-self:center;margin-top:10px;background:var(--ink);color:var(--paper);padding:14px 64px;letter-spacing:.4em;font-size:14px;transition:background .25s}
+.submit:hover{background:var(--accent)}
+.err{grid-column:1/-1;text-align:center;color:var(--accent);font-size:12.5px;min-height:1em}
+
+/* notice */
+.notice{font-size:12.5px;color:var(--sub);line-height:2.1;padding-left:1.2em}
+.notice li::marker{color:var(--wood)}
+
+/* footer */
+footer{margin-top:40px;border-top:1px solid var(--line);background:var(--kraft);padding:56px 0 28px;text-align:center}
+footer .logo{font-size:24px}
+footer .parent{font-size:12px;color:var(--sub);letter-spacing:.25em;margin-top:6px}
+.info{font-size:13px;color:var(--ink);margin:24px 0;line-height:2.2}
+.sns{display:flex;justify-content:center;gap:18px;margin:8px 0 28px}
+.sns a{width:44px;height:44px;border:1px solid var(--wood);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink);transition:all .25s}
+.sns a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sns svg{width:20px;height:20px}
+.copy{font-size:11px;color:var(--sub);letter-spacing:.15em;font-family:"Cormorant Garamond",serif}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(61,58,53,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.show{display:flex}
+.modal .box{background:var(--card);max-width:420px;width:100%;padding:40px 32px 32px;text-align:center;border-top:3px solid var(--accent)}
+.modal h3{font-family:"Noto Serif TC",serif;font-weight:400;letter-spacing:.3em;font-size:20px;margin-bottom:6px}
+.modal .en{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--wood);letter-spacing:.2em}
+.modal .detail{text-align:left;background:var(--paper);padding:16px 20px;margin:22px 0;font-size:13.5px;line-height:2}
+.modal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-line{background:#06c755;color:#fff;padding:11px 22px;font-size:13px;letter-spacing:.15em;display:inline-flex;align-items:center;gap:8px}
+.btn-close{border:1px solid var(--line);padding:11px 22px;font-size:13px;letter-spacing:.15em}
+
+@media (max-width:760px){
+  nav{display:none}
+  .hero{padding:64px 0 48px}.hero h1{font-size:26px;letter-spacing:.25em}
+  .services{grid-template-columns:1fr 1fr}
+  .booking{grid-template-columns:1fr}
+  form{grid-template-columns:1fr}
+  .sec-title span.en{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#" class="logo">alalash beauty<small>豹豹自己工作室</small></a>
+    <nav><a href="#service">服務項目</a><a href="#date">預約時段</a><a href="#info">預約資料</a><a href="#contact">聯絡我們</a></nav>
+  </div>
+</header>
+
+<div class="hero wrap">
+  <div class="en">— simple &amp; gentle care —</div>
+  <h1>線上預約</h1>
+  <p>為自己，留一段安靜的時光</p>
+  <div class="rule"></div>
+</div>
+
+<main class="wrap">
+  <section id="service">
+    <div class="sec-title"><span class="no">01</span><h2>選擇服務項目</h2><span class="en">Menu</span></div>
+    <div class="services" id="services"></div>
+  </section>
+
+  <section id="date">
+    <div class="sec-title"><span class="no">02</span><h2>選擇日期與時段</h2><span class="en">Date &amp; Time</span></div>
+    <div class="booking">
+      <div class="panel">
+        <div class="cal-head">
+          <button class="cal-nav" id="prev" aria-label="上個月">‹</button>
+          <div class="m" id="monthLabel"></div>
+          <button class="cal-nav" id="next" aria-label="下個月">›</button>
+        </div>
+        <div class="grid" id="calendar"></div>
+        <div class="legend"><span><i style="background:var(--ink)"></i>已選擇</span><span><i style="border:1px solid var(--line)"></i>可預約</span><span><i style="background:#e5dfd4"></i>公休／已過</span></div>
+      </div>
+      <div class="panel">
+        <div class="slot-date" id="slotDate">請先選擇日期</div>
+        <div class="hint" id="slotHint">營業時間 10:00 – 20:00（每週一公休）</div>
+        <div id="slots"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="info">
+    <div class="sec-title"><span class="no">03</span><h2>填寫預約資料</h2><span class="en">Your Info</span></div>
+    <form id="form" novalidate>
+      <div><label for="name">姓名 *</label><input id="name" autocomplete="name" placeholder="王小姐"></div>
+      <div><label for="phone">聯絡電話 *</label><input id="phone" type="tel" autocomplete="tel" placeholder="0912-345-678"></div>
+      <div class="full"><label for="note">備註</label><textarea id="note" rows="2" placeholder="例如：第一次來店、對膠水過敏、想要自然款式…"></textarea></div>
+      <div class="summary" id="summary"></div>
+      <div class="err" id="err"></div>
+      <button type="submit" class="submit">確認預約</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="sec-title"><span class="no">04</span><h2>預約須知</h2><span class="en">Notice</span></div>
+    <ul class="notice">
+      <li>送出預約後，請透過 LINE 傳送預約內容，待店家回覆確認後即完成預約。</li>
+      <li>如需更改或取消，請於預約時間 24 小時前告知。</li>
+      <li>遲到超過 15 分鐘，將視當日狀況調整服務內容或改期。</li>
+      <li>睫毛相關服務請當天勿化眼妝，並避免配戴隱形眼鏡。</li>
+    </ul>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="logo">alalash beauty</div>
+    <div class="parent">總店｜豹豹自己工作室</div>
+    <div class="info">營業時間｜10:00 – 20:00（週一公休）<br>採預約制・一對一服務</div>
+    <div class="sns">
+      <a href="https://line.me/R/ti/p/@your-line-id" target="_blank" rel="noopener" aria-label="LINE">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 10.3c0-3.8-3.8-6.9-8.5-6.9S2.4 6.5 2.4 10.3c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.4.1.2.1.5 0 .8l-.1.7c0 .2-.2.8.7.4.9-.4 4.9-2.9 6.7-4.9 1.2-1.4 1.8-2.7 1.8-4.2zM7.9 12.4H6.2c-.2 0-.4-.2-.4-.4V8.6c0-.2.2-.4.4-.4s.4.2.4.4v3h1.3c.2 0 .4.2.4.4s-.2.4-.4.4zm1.8-.4c0 .2-.2.4-.4.4s-.4-.2-.4-.4V8.6c0-.2.2-.4.4-.4s.4.2.4.4V12zm4 0c0 .2-.1.3-.3.4h-.1c-.1 0-.2-.1-.3-.2L11.3 10v2c0 .2-.2.4-.4.4s-.4-.2-.4-.4V8.6c0-.2.1-.3.3-.4h.1c.1 0 .2.1.3.2l1.7 2.3V8.6c0-.2.2-.4.4-.4s.4.2.4.4V12zm2.8-2.1c.2 0 .4.2.4.4s-.2.4-.4.4h-1.3v.8h1.3c.2 0 .4.2.4.4s-.2.4-.4.4h-1.7c-.2 0-.4-.2-.4-.4V8.6c0-.2.2-.4.4-.4h1.7c.2 0 .4.2.4.4s-.2.4-.4.4h-1.3v.8h1.3z"/></svg>
+      </a>
+      <a href="https://www.instagram.com/your-ig-id" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+    <div class="copy">© <span id="yr"></span> alalash beauty · 豹豹自己工作室</div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="en">thank you</div>
+    <h3>預約已送出</h3>
+    <div class="detail" id="modalDetail"></div>
+    <p style="font-size:12px;color:var(--sub);margin-bottom:18px">請點下方按鈕，將預約內容傳給我們，<br>店家回覆後即完成預約。</p>
+    <div class="row">
+      <a class="btn-line" id="lineBtn" target="_blank" rel="noopener">傳送到 LINE</a>
+      <button class="btn-close" id="closeBtn">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 可自行修改的設定 ===== */
+const CONFIG = {
+  openHour: 10, closeHour: 20,      // 營業時間
+  closedWeekdays: [1],              // 公休：0=日 1=一 ... 6=六
+  monthsAhead: 1,                   // 可往後預約幾個月
+  bookedSlots: {                    // 已被預約的時段，例："2026-12-20": ["14:00","15:00"]
+  }
+};
+const SERVICES = [
+  {id:"face", name:"臉部療癒", en:"Facial Care", desc:"溫和清潔、保濕導入與舒緩按摩，讓肌膚重新呼吸。", dur:"約 60 分鐘",
+   icon:'<path d="M12 3c-4 0-7 3.4-7 8s3 10 7 10 7-5.4 7-10-3-8-7-8z"/><path d="M9 11h.01M15 11h.01M9.5 15.5c1.4 1 3.6 1 5 0"/>'},
+  {id:"lash", name:"睫毛管理", en:"Eyelash Extension", desc:"依眼型設計自然或濃密款式，打造柔和有神的雙眼。", dur:"約 90 分鐘",
+   icon:'<path d="M3 13c3-4 15-4 18 0"/><path d="M6 11.5 5 9M9 10.6 8.5 8M12 10.3V7.6M15 10.6l.5-2.6M18 11.5l1-2.5"/><path d="M5 14c2 3 12 3 14 0"/>'},
+  {id:"lift", name:"蘊睫管理", en:"Lash Lift", desc:"使用自身睫毛捲翹定型，素顏也有好氣色。", dur:"約 60 分鐘",
+   icon:'<path d="M3 15c3-3 15-3 18 0"/><path d="M6 13.5c-.5-2 0-4 1-5M10 12.6c0-2 .3-4 1.2-5M14 12.6c.2-2 .8-3.8 2-5M18 13.5c.3-1.5 1-3 2-4"/>'},
+  {id:"ear", name:"日式耳貼", en:"Ear Seeds", desc:"依耳穴位置貼上王不留行籽，日常調理的小習慣。", dur:"約 30 分鐘",
+   icon:'<path d="M8 9a5 5 0 1 1 9 3c-1.2 1.6-2.5 2.2-2.5 4a3.5 3.5 0 0 1-6.5 1.8"/><circle cx="13" cy="9.5" r="1" fill="currentColor"/><circle cx="11.5" cy="13" r=".8" fill="currentColor"/>'},
+  {id:"iron", name:"3D 熨眼", en:"3D Eye Ironing", desc:"溫熱熨貼眼周，舒緩疲勞與緊繃，找回明亮雙眸。", dur:"約 45 分鐘",
+   icon:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M5 4.5c.5.8.5 1.7 0 2.5M8 3.5c.5.8.5 1.7 0 2.5"/>'},
+  {id:"candle", name:"耳燭紓壓", en:"Ear Candling", desc:"溫暖的燭火與香氣，帶走一身壓力，深層放鬆。", dur:"約 45 分鐘",
+   icon:'<path d="M10 10h4v11h-4z"/><path d="M12 3c1.5 1.8 2 3 1.2 4.3-.6 1-2 1-2.5 0C10 6 10.8 4.5 12 3z"/><path d="M12 7.5V10"/>'}
+];
+/* ========================== */
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,"0");
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const WD = ["日","一","二","三","四","五","六"];
+const EN_M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+let view = new Date(today.getFullYear(), today.getMonth(), 1);
+const state = {services:new Set(), date:null, time:null};
+
+/* services */
+$("#services").innerHTML = SERVICES.map(s => `
+  <button type="button" class="svc" data-id="${s.id}">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>
+    <h3>${s.name}</h3><div class="en">${s.en}</div>
+    <p>${s.desc}</p><div class="dur">${s.dur}</div>
+  </button>`).join("");
+$("#services").addEventListener("click", e => {
+  const b = e.target.closest(".svc"); if(!b) return;
+  const id = b.dataset.id;
+  state.services.has(id) ? state.services.delete(id) : state.services.add(id);
+  b.classList.toggle("on"); renderSummary();
+});
+
+/* calendar */
+function renderCal(){
+  const y = view.getFullYear(), m = view.getMonth();
+  $("#monthLabel").innerHTML = `${y} 年 ${m+1} 月<small>${EN_M[m]}</small>`;
+  const first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
+  let h = WD.map((w,i)=>`<div class="w${i===0?' sun':''}">${w}</div>`).join("");
+  for(let i=0;i<first;i++) h += `<div></div>`;
+  for(let d=1; d<=days; d++){
+    const dt = new Date(y,m,d), key = fmt(dt);
+    const off = dt < today || CONFIG.closedWeekdays.includes(dt.getDay());
+    const cls = ["day", off?"off":"ok", +dt===+today?"today":"", state.date===key?"on":""].join(" ");
+    h += off ? `<div class="${cls}">${d}</div>` : `<button type="button" class="${cls}" data-d="${key}">${d}</button>`;
+  }
+  $("#calendar").innerHTML = h;
+  const minV = new Date(today.getFullYear(), today.getMonth(), 1);
+  const maxV = new Date(today.getFullYear(), today.getMonth()+CONFIG.monthsAhead, 1);
+  $("#prev").disabled = view <= minV; $("#next").disabled = view >= maxV;
+}
+$("#prev").onclick = () => { view.setMonth(view.getMonth()-1); renderCal(); };
+$("#next").onclick = () => { view.setMonth(view.getMonth()+1); renderCal(); };
+$("#calendar").addEventListener("click", e => {
+  const b = e.target.closest("[data-d]"); if(!b) return;
+  state.date = b.dataset.d; state.time = null; renderCal(); renderSlots(); renderSummary();
+});
+
+/* slots */
+function renderSlots(){
+  if(!state.date){ $("#slots").innerHTML = ""; return; }
+  const [y,m,d] = state.date.split("-").map(Number); const dt = new Date(y,m-1,d);
+  $("#slotDate").textContent = `${m} 月 ${d} 日（${WD[dt.getDay()]}）`;
+  $("#slotHint").textContent = "請選擇開始時間";
+  const booked = CONFIG.bookedSlots[state.date] || [];
+  const groups = {"上午 Morning":[], "下午 Afternoon":[], "傍晚 Evening":[]};
+  for(let h=CONFIG.openHour; h<CONFIG.closeHour; h++){
+    const t = `${pad(h)}:00`;
+    const past = +dt===+today && h <= now.getHours();
+    const g = h<12 ? "上午 Morning" : h<17 ? "下午 Afternoon" : "傍晚 Evening";
+    groups[g].push(`<button type="button" class="slot${state.time===t?' on':''}" data-t="${t}" ${past||booked.includes(t)?"disabled":""}>${t}</button>`);
+  }
+  $("#slots").innerHTML = Object.entries(groups).filter(([,v])=>v.length)
+    .map(([k,v])=>`<div class="period">${k}</div><div class="slots">${v.join("")}</div>`).join("");
+}
+$("#slots").addEventListener("click", e => {
+  const b = e.target.closest("[data-t]"); if(!b||b.disabled) return;
+  state.time = b.dataset.t; renderSlots(); renderSummary();
+});
+
+/* summary */
+function svcNames(){ return SERVICES.filter(s=>state.services.has(s.id)).map(s=>s.name).join("、"); }
+function dateText(){ if(!state.date) return ""; const [y,m,d]=state.date.split("-").map(Number); return `${y}/${m}/${d}（${WD[new Date(y,m-1,d).getDay()]}）`; }
+function renderSummary(){
+  const e = '<span class="empty">尚未選擇</span>';
+  $("#summary").innerHTML = `<div><b>服務項目</b>${svcNames()||e}</div><div><b>預約日期</b>${dateText()||e}</div><div><b>預約時段</b>${state.time||e}</div>`;
+}
+
+/* submit */
+$("#form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const name = $("#name").value.trim(), phone = $("#phone").value.trim(), note = $("#note").value.trim();
+  const miss = [];
+  if(!state.services.size) miss.push("服務項目");
+  if(!state.date) miss.push("日期"); if(!state.time) miss.push("時段");
+  if(!name) miss.push("姓名"); if(!/^[0-9\-+ ]{8,}$/.test(phone)) miss.push("聯絡電話");
+  if(miss.length){ $("#err").textContent = "請完成：" + miss.join("、"); return; }
+  $("#err").textContent = "";
+  const msg = `【alalash beauty 預約】\n姓名：${name}\n電話：${phone}\n項目：${svcNames()}\n日期：${dateText()}\n時段：${state.time}` + (note?`\n備註：${note}`:"");
+  const box = $("#modalDetail"); box.textContent = ""; 
+  msg.split("\n").slice(1).forEach(l => { const div=document.createElement("div"); div.textContent=l; box.appendChild(div); });
+  $("#lineBtn").href = "https://line.me/R/msg/text/?" + encodeURIComponent(msg);
+  $("#modal").classList.add("show");
+});
+$("#closeBtn").onclick = () => $("#modal").classList.remove("show");
+$("#modal").addEventListener("click", e => { if(e.target.id==="modal") $("#modal").classList.remove("show"); });
+
+$("#yr").textContent = now.getFullYear();
+renderCal(); renderSlots(); renderSummary();
+</script>
+</body>
+</html>
