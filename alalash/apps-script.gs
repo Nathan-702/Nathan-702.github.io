@@ -12,16 +12,18 @@ const ADMIN_PASSWORD = "請改成你的密碼";
 
 const SHEET_BOOK = "預約紀錄";
 const SHEET_CONTENT = "網站內容";
+const SHEET_FILES = "檔案";   // Logo 與字型，切成多格存放
 const COLS = [
   ["id","預約編號"],["created","建立時間"],["status","狀態"],["date","預約日期"],["time","預約時段"],
   ["services","服務項目"],["name","姓名"],["phone","電話"],["payment","付款方式"],["deposit","訂金"],
-  ["last5","匯款後五碼"],["note","客人備註"],["adminNote","管理備註"]
+  ["last5","匯款後五碼"],["note","客人備註"],["adminNote","管理備註"],["agreed","同意預約須知"]
 ];
 const STATUS = ["待確認","已確認","已完成","已取消"];
 const TZ = "Asia/Taipei";
 
-function doGet() {
+function doGet(e) {
   try {
+    if (e && e.parameter && e.parameter.asset) return out({ ok: true, data: readAsset(e.parameter.asset) });
     const today = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd");
     const taken = readBookings()
       .filter(b => b.status !== "已取消" && b.date >= today)
@@ -41,6 +43,7 @@ function doPost(e) {
       case "update": auth(b); updateBooking(b.id, b.patch || {}); return out({ ok: true });
       case "delete": auth(b); deleteBooking(b.id); return out({ ok: true });
       case "saveContent": auth(b); saveContent(b.content); return out({ ok: true });
+      case "saveAsset": auth(b); saveAsset(b.name, b.data); return out({ ok: true });
       default: return out({ ok: false, error: "未知的操作" });
     }
   } catch (err) { return out({ ok: false, error: String(err.message || err) }); }
@@ -80,6 +83,7 @@ function readBookings() {
 
 function book(d) {
   const need = ["date","time","services","name","phone","last5","note"];
+  if (d.agreed !== true) throw new Error("請先勾選同意預約須知");
   for (const k of need) if (!String(d[k] || "").trim()) throw new Error("資料不完整");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !/^\d{1,2}:\d{2}$/.test(d.time)) throw new Error("日期或時段格式錯誤");
   if (!/^\d{5}$/.test(String(d.last5))) throw new Error("匯款後五碼需為 5 位數字");
@@ -95,7 +99,8 @@ function book(d) {
       id, created: Utilities.formatDate(new Date(), TZ, "yyyy/MM/dd HH:mm:ss"), status: "待確認",
       date: d.date, time: d.time, services: clean(d.services, 300), name: clean(d.name, 60), phone: clean(d.phone, 30),
       payment: clean(d.payment || "銀行轉帳", 30), deposit: clean(d.deposit, 10), last5: clean(d.last5, 5),
-      note: clean(d.note, 500), adminNote: ""
+      note: clean(d.note, 500), adminNote: "",
+      agreed: "已同意（" + Utilities.formatDate(new Date(), TZ, "yyyy/MM/dd HH:mm") + "）"
     };
     const sh = bookSheet();
     const r = sh.getLastRow() + 1;
@@ -128,4 +133,27 @@ function saveContent(c) {
   const s = JSON.stringify(c || {});
   if (s.length > 45000) throw new Error("內容太長了");
   sheet(SHEET_CONTENT).getRange("A1").setNumberFormat("@").setValue(s);
+}
+
+// ===== Logo 與字型檔 =====
+const CHUNK = 45000;
+function assetName(n) { n = String(n || ""); if (!/^[a-z0-9_-]{1,40}$/i.test(n)) throw new Error("檔名不正確"); return n; }
+function saveAsset(name, data) {
+  name = assetName(name); data = String(data || "");
+  if (data.length > 4000000) throw new Error("檔案太大了");
+  const sh = sheet(SHEET_FILES, ["名稱","序號","內容"]);
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const v = sh.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) if (v[i][0] === name) sh.deleteRow(i + 1);
+    const rows = [];
+    for (let i = 0, k = 0; i < data.length; i += CHUNK, k++) rows.push([name, k, "~" + data.slice(i, i + CHUNK)]);  // 開頭加 ~ 避免被當成公式
+    if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 3).setNumberFormat("@").setValues(rows);
+  } finally { lock.releaseLock(); }
+}
+function readAsset(name) {
+  name = assetName(name);
+  const sh = sheet(SHEET_FILES, ["名稱","序號","內容"]);
+  return sh.getDataRange().getValues().slice(1).filter(r => r[0] === name)
+    .sort((a, b) => Number(a[1]) - Number(b[1])).map(r => String(r[2]).replace(/^~/, "")).join("") || null;
 }

@@ -36,7 +36,8 @@
       if (DEMO) {
         const d = load(); d.bookings ||= [];
         if (taken(d.bookings).some(t => t.date === data.date && t.time === data.time)) throw new Error("這個時段剛剛被預約了，請選其他時段");
-        const b = { id:newId(), created:new Date().toLocaleString("zh-TW",{hour12:false}), status:"待確認", adminNote:"", ...data };
+        const created = new Date().toLocaleString("zh-TW",{hour12:false});
+        const b = { id:newId(), created, status:"待確認", adminNote:"", ...data, agreed: data.agreed ? `已同意（${created}）` : "" };
         d.bookings.push(b); keep(d); return { id:b.id };
       }
       return post({ action:"book", data });
@@ -51,6 +52,20 @@
     async remove(id){
       if (DEMO) { const d = load(); d.bookings = (d.bookings||[]).filter(x => x.id !== id); keep(d); return; }
       await post({ action:"delete", password:pw.get(), id });
+    },
+    async getAsset(name){
+      if (DEMO) { try { return localStorage.getItem("alalash_demo_asset_" + name); } catch { return (mem||{})["a_"+name] || null; } }
+      const r = await fetch(API + "?asset=" + encodeURIComponent(name)); const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "讀取失敗");
+      return j.data || null;
+    },
+    async saveAsset(name, data){
+      if (DEMO) {
+        try { localStorage.setItem("alalash_demo_asset_" + name, data); }
+        catch { mem = mem || {}; mem["a_"+name] = data; }
+        return;
+      }
+      await post({ action:"saveAsset", password:pw.get(), name, data });
     },
     async saveContent(content){
       if (DEMO) { const d = load(); d.content = content; keep(d); return; }

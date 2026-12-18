@@ -77,6 +77,7 @@ function render(){
         <div><dt>付款方式／訂金</dt><dd>${esc(b.payment)}・NT$${esc(b.deposit)}</dd></div>
         <div><dt>匯款後五碼</dt><dd>${esc(b.last5)}</dd></div>
         <div class="wide"><dt>客人備註</dt><dd>${esc(b.note)}</dd></div>
+        <div class="wide"><dt>預約須知</dt><dd>${esc(b.agreed || "（舊資料，沒有紀錄）")}</dd></div>
         <div class="wide"><dt>管理備註（只有管理員看得到）</dt><dd><textarea data-act="note" rows="1" placeholder="例如：已收到訂金、改期到…">${esc(b.adminNote)}</textarea></dd></div>
       </dl>
     </article>`).join("");
@@ -109,9 +110,12 @@ async function seed(){
     {date:d(2),time:"11:00",services:"臉部療癒",name:"陳小姐（範例）",phone:"0922-111-222",note:"無",last5:"67890"},
     {date:d(4),time:"16:00",services:"耳燭紓壓、日式耳貼",name:"張小姐（範例）",phone:"0933-555-666",note:"希望安靜一點",last5:"24680"}
   ];
-  for(const s of samples){ try{ await Store.book({...s, payment:"銀行轉帳", deposit:"300"}); }catch{} }
+  for(const s of samples){ try{ await Store.book({...s, payment:"銀行轉帳", deposit:"300", agreed:true}); }catch{} }
   await load();
 }
+
+/* 套用網站的配色、字型與 Logo */
+Store.publicData().then(d => Theme.apply(d.content)).catch(()=>{});
 
 /* 已登入過（同一個分頁）就直接進入 */
 if(Store.password.get()) login(Store.password.get());
