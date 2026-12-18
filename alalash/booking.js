@@ -14,15 +14,16 @@ const ICONS = {
 
 const DEFAULT = {
   t:{},
+  svcV2:1,
   config:{closedWeekdays:[1], monthsAhead:1, lineId:"", igId:""},
   slots:["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00"],
   services:[
-    {name:"臉部療癒", en:"Facial Care", desc:"溫和清潔、保濕導入與舒緩按摩，讓肌膚重新呼吸。", dur:"約 60 分鐘", icon:"face"},
-    {name:"睫毛管理", en:"Eyelash Extension", desc:"依眼型設計自然或濃密款式，打造柔和有神的雙眼。", dur:"約 90 分鐘", icon:"lash"},
-    {name:"蘊睫管理", en:"Lash Lift", desc:"使用自身睫毛捲翹定型，素顏也有好氣色。", dur:"約 60 分鐘", icon:"lift"},
-    {name:"日式耳貼", en:"Ear Seeds", desc:"依耳穴位置貼上王不留行籽，日常調理的小習慣。", dur:"約 30 分鐘", icon:"ear"},
-    {name:"3D 熨眼", en:"3D Eye Ironing", desc:"溫熱熨貼眼周，舒緩疲勞與緊繃，找回明亮雙眸。", dur:"約 45 分鐘", icon:"eye"},
-    {name:"耳燭紓壓", en:"Ear Candling", desc:"溫暖的燭火與香氣，帶走一身壓力，深層放鬆。", dur:"約 45 分鐘", icon:"candle"}
+    {name:"日式耳貼", en:"Japanese Ear Styling", desc:"結合日系美感與耳部貼飾設計，為耳朵增添精緻細節，讓日常也能擁有獨特的小小儀式感。", dur:"約 30 分鐘", icon:"ear", img:"img/svc-ear.jpg"},
+    {name:"睫毛管理", en:"Eyelash Extension", desc:"溫柔細緻地呵護每一根睫毛，打造自然、輕盈又有神的迷人眼眸，展現專屬於您的柔美氣質。", dur:"約 90 分鐘", icon:"lash", img:"img/svc-lash.jpg"},
+    {name:"蘊睫管理", en:"Lash Care", desc:"專注於睫毛的細緻養護，透過專屬管理呵護睫毛，讓日常眼部美感多一份精緻與細膩。", dur:"約 60 分鐘", icon:"lift", img:"img/svc-lift.jpg"},
+    {name:"臉部療癒 SPA", en:"Facial Spa", desc:"為忙碌的生活留一段寵愛自己的時光，在溫柔舒適的護理過程中，享受放鬆與療癒，找回肌膚的自在感。", dur:"約 60 分鐘", icon:"face", img:"img/svc-face.jpg"},
+    {name:"耳燭紓壓 SPA", en:"Ear Candling Spa", desc:"在柔和舒適的氛圍中，享受專屬的耳部放鬆體驗，讓身心慢下腳步，感受片刻寧靜與舒心。", dur:"約 45 分鐘", icon:"candle", img:"img/svc-candle.jpg"},
+    {name:"3D 熨眼系統", en:"3D Eye Ironing", desc:"讓雙眼暫時放下忙碌與疲憊，享受溫暖舒適的眼部放鬆時光，為自己留一段靜謐的療癒片刻。", dur:"約 45 分鐘", icon:"eye", img:"img/svc-eye.jpg"}
   ],
   pay:{},
   notices:[
@@ -67,19 +68,50 @@ function renderServices(){
   $("#services").innerHTML = C.services.map((s,i) => `
     <div class="svc${state.services.has(i)?' on':''}" role="button" tabindex="0" aria-pressed="${state.services.has(i)}" data-i="${i}">
       ${admin?`<button class="x" data-del="${i}" aria-label="刪除">✕</button>`:""}
-      <span class="ic-btn" data-icon="${i}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[s.icon]||ICONS.leaf}</svg></span>
+      ${s.img ? `<span class="ph" data-photo="${i}"><img alt="${esc(s.name)}" loading="lazy" ${s.img.startsWith("asset:")?`data-asset="${esc(s.img.slice(6))}"`:`src="${esc(s.img)}"`}>${admin?'<i>更換照片</i>':''}</span>`
+        : `<span class="ph ic-btn" data-photo="${i}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[s.icon]||ICONS.leaf}</svg>${admin?'<i>上傳照片</i>':''}</span>`}
       <h3 data-k="services.${i}.name">${esc(s.name)}</h3><div class="en" data-k="services.${i}.en">${esc(s.en)}</div>
       <p class="pl" data-k="services.${i}.desc">${esc(s.desc)}</p><div class="dur" data-k="services.${i}.dur">${esc(s.dur)}</div>
     </div>`).join("") + (admin?`<button class="add" id="addSvc">＋ 新增服務項目</button>`:"");
+  document.querySelectorAll("#services img[data-asset]").forEach(async im => {
+    const n = im.dataset.asset;
+    if(!photoCache.has(n)) photoCache.set(n, Store.getAsset(n).catch(()=>""));
+    im.src = await photoCache.get(n) || "";
+  });
   edit();
 }
+const photoCache = new Map();
+/* 管理員更換服務照片：裁成正方形、縮到 480px，存成檔案 */
+function pickPhoto(i){
+  const f = document.createElement("input"); f.type="file"; f.accept="image/*";
+  f.onchange = async () => {
+    const file = f.files[0]; if(!file) return;
+    if(file.size > 15e6){ toast("照片太大了（超過 15MB）"); return; }
+    try{
+      toast("照片處理中…");
+      const url = URL.createObjectURL(file), im = new Image();
+      await new Promise((ok,no)=>{ im.onload=ok; im.onerror=no; im.src=url; });
+      const side = Math.min(im.naturalWidth, im.naturalHeight), out = Math.min(480, side);
+      const cv = document.createElement("canvas"); cv.width = cv.height = out;
+      const g = cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,out,out);
+      g.drawImage(im, (im.naturalWidth-side)/2, (im.naturalHeight-side)/2, side, side, 0, 0, out, out);
+      URL.revokeObjectURL(url);
+      const data = cv.toDataURL("image/jpeg", .85), name = "svc_" + Date.now().toString(36);
+      await Store.saveAsset(name, data);
+      photoCache.set(name, Promise.resolve(data));
+      C.services[i].img = "asset:" + name; markDirty(); renderServices();
+      toast("照片已換上，記得按「儲存並發佈」");
+    }catch(e){ toast("這張照片無法讀取，請換一張試試"); }
+  };
+  f.click();
+}
 $("#services").addEventListener("click", e => {
-  if(e.target.closest("#addSvc")){ C.services.push({name:"新項目",en:"New Service",desc:"項目說明",dur:"約 60 分鐘",icon:"leaf"}); markDirty(); renderServices(); return; }
+  if(e.target.closest("#addSvc")){ C.services.push({name:"新項目",en:"New Service",desc:"項目說明",dur:"約 60 分鐘",icon:"leaf",img:""}); markDirty(); renderServices(); return; }
   const del = e.target.closest("[data-del]");
   if(del){ C.services.splice(+del.dataset.del,1); state.services.clear(); markDirty(); renderServices(); renderSummary(); toast("已刪除（還沒儲存前，重新整理頁面就能復原）"); return; }
   if(admin){
-    const ic = e.target.closest("[data-icon]");
-    if(ic){ const s=C.services[+ic.dataset.icon], keys=Object.keys(ICONS); s.icon = keys[(keys.indexOf(s.icon)+1)%keys.length]; markDirty(); renderServices(); }
+    const ph = e.target.closest("[data-photo]");
+    if(ph) pickPhoto(+ph.dataset.photo);
     return;
   }
   const b = e.target.closest(".svc"); if(!b) return;
@@ -334,7 +366,11 @@ $("#demoBar").hidden = !Store.demo;
   try{
     const d = await Store.publicData();
     taken = d.taken || [];
-    if(d.content){ C = merge(structuredClone(DEFAULT), d.content); seedStatic(); }
+    if(d.content){
+      C = merge(structuredClone(DEFAULT), d.content);
+      if(!d.content.svcV2){ C.services = structuredClone(DEFAULT.services); C.svcV2 = 1; } // 換成新版服務介紹與照片
+      seedStatic();
+    }
   }catch{ /* 讀不到就用預設內容 */ }
   renderAll();
   if(/[?&]edit\b/.test(location.search)){
