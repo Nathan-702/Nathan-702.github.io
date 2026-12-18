@@ -259,71 +259,73 @@ function renderLinks(){
   $("#igLink").href = ig ? `https://www.instagram.com/${encodeURIComponent(ig)}/` : "#contact";
 }
 
-/* ===== 編輯模式（只有登入的管理員） ===== */
+/* ===== 編輯模式（只有登入的管理員，所有設定都在右側面板） ===== */
 function edit(){ Editor.applyEditable(); }
+function markDirty(){ Editor.markDirty(); }
+function renderAll(){ Theme.apply(C, "site"); fillStatic(); renderServices(); renderCal(); renderSlots(); renderNotices(); renderSummary(); renderLinks(); edit(); }
+
+/* 營業設定（右側面板的「營業設定」分頁），改了馬上套用 */
+function settingsPanel(box){
+  const c = C.config;
+  box.innerHTML = `
+    <div class="sp-sec">
+      <div class="sp-h">預約時段（可新增、修改、刪除）</div>
+      <div class="slot-edit" id="sSlots"></div>
+      <button class="btn sp-wide" id="sAddSlot">＋ 新增時段</button>
+    </div>
+    <div class="sp-sec"><div class="sp-h">每週公休</div>
+      <div class="wk">${WD.map((w,i)=>`<label><input type="checkbox" data-wk="${i}" ${c.closedWeekdays.includes(i)?"checked":""}>週${w}</label>`).join("")}</div>
+      <div class="sp-note">單獨某一天公休：在網頁的行事曆點那一天，再按「把這天設為公休」。</div>
+    </div>
+    <div class="sp-sec">
+      <div class="fld"><label for="sAhead">開放預約到幾個月後</label><input id="sAhead" type="number" min="0" max="12" value="${esc(c.monthsAhead)}"></div>
+      <div class="fld"><label for="sLine">LINE 官方帳號 ID（例：@abc1234）</label><input id="sLine" placeholder="@abc1234" value="${esc(c.lineId||"")}"></div>
+      <div class="fld"><label for="sIg">Instagram 帳號（不含 @）</label><input id="sIg" placeholder="alalash.beauty" value="${esc(c.igId||"")}"></div>
+    </div>`;
+  const drawSlots = () => {
+    box.querySelector("#sSlots").innerHTML = C.slots.map((t,i)=>`<div class="r"><input type="time" value="${esc(t)}" data-si="${i}" aria-label="時段 ${i+1}"><button class="x" data-sdel="${i}" aria-label="刪除時段">✕</button></div>`).join("") || `<div class="sp-note">還沒有時段，請新增</div>`;
+  };
+  const changed = () => { if(state.time && !C.slots.includes(state.time)) state.time = null; markDirty(); renderCal(); renderSlots(); renderLinks(); };
+  drawSlots();
+  box.addEventListener("change", e => {
+    const t = e.target;
+    if(t.dataset.si != null && t.value){ C.slots[+t.dataset.si] = t.value; C.slots = sortTimes(C.slots); drawSlots(); changed(); }
+    if(t.dataset.wk != null){ C.config.closedWeekdays = [...box.querySelectorAll("[data-wk]:checked")].map(x=>+x.dataset.wk); changed(); }
+    if(t.id==="sAhead"){ C.config.monthsAhead = Math.max(0, Math.min(12, +t.value||0)); changed(); }
+  });
+  box.addEventListener("input", e => {
+    if(e.target.id==="sLine"){ C.config.lineId = e.target.value.trim(); changed(); }
+    if(e.target.id==="sIg"){ C.config.igId = e.target.value.trim(); changed(); }
+  });
+  box.addEventListener("click", e => {
+    const d = e.target.closest("[data-sdel]");
+    if(d){ C.slots.splice(+d.dataset.sdel,1); drawSlots(); changed(); }
+    if(e.target.id==="sAddSlot"){
+      const last = C.slots.at(-1) || "09:00"; const [h,m] = last.split(":").map(Number);
+      C.slots = sortTimes([...C.slots, `${pad(Math.min(23,h+1))}:${pad(m)}`]); drawSlots(); changed();
+    }
+  });
+}
+
 Editor.init({
-  scope:"site", getC:()=>C, isOn:()=>admin, markDirty:()=>markDirty(),
-  onText:(el,k)=>{ if(el.dataset.num || k==="pay.name") renderSummary(); if(/^t\.s\d$/.test(k)) syncNav(); }
+  scope:"site", title:"編輯預約網站", getC:()=>C,
+  settings: settingsPanel, settingsLabel:"營業設定",
+  links:[["admin.html","預約紀錄"]],
+  onText:(el,k)=>{ if(el.dataset.num || k==="pay.name") renderSummary(); },
+  save: async () => { await Store.saveContent(C); },
+  onExit: () => { admin = false; state.services.clear(); renderAll(); }
 });
-/* 右上選單跟著各區標題 */
-function syncNav(){ document.querySelectorAll("[data-sync]").forEach(a => { const v=getP(C, a.dataset.sync); if(v) a.textContent = v; }); }
+function startEdit(){ admin = true; state.services.clear(); state.time = null; Editor.enter(); renderAll(); }
+$("#staffBtn").onclick = () => {
+  if(Store.password.get()){ Store.login(Store.password.get()).then(startEdit).catch(() => Editor.showLogin(startEdit)); return; }
+  Editor.showLogin(startEdit);
+};
+$("#slotMgr").onclick = () => { document.querySelector('#spTabs [data-tab="settings"]')?.click(); Editor.open(); };
 
-function markDirty(){ dirty = true; $("#saveBtn").classList.add("dirty"); }
-function renderAll(){ Theme.apply(C, "site"); fillStatic(); syncNav(); renderServices(); renderCal(); renderSlots(); renderNotices(); renderSummary(); renderLinks(); edit(); }
-
-$("#saveBtn").onclick = async () => {
-  const btn=$("#saveBtn"); btn.disabled=true; btn.textContent="儲存中…";
-  try{
-    await Store.saveContent(C); dirty=false; btn.classList.remove("dirty");
-    const miss = Editor.missingGlyphs();
-    toast(miss ? `已儲存。有 ${miss.n} 個新字不在「${miss.name}」字型裡（例如：${miss.sample}），會用預設字型顯示，重新上傳字型即可` : (Store.demo?"已儲存（預覽模式，只存在這台電腦）":"已儲存！客人重新整理就會看到新內容"));
-  }
-  catch(err){ toast(err.message); }
-  btn.disabled=false; btn.textContent="儲存並發佈";
-};
-let leaveArmed = false;
-$("#backBtn").onclick = () => {
-  if(dirty && !leaveArmed){ leaveArmed = true; setTimeout(()=>leaveArmed=false, 4000); toast("還有未儲存的修改，再按一次會放棄修改"); return; }
-  dirty = false; location.href = "admin.html";
-};
-
-/* 營業設定 + 時段管理 */
-let draftSlots = [];
-function renderSlotEditor(){
-  $("#sSlots").innerHTML = draftSlots.map((t,i)=>`<div class="r"><input type="time" value="${esc(t)}" data-si="${i}" aria-label="時段 ${i+1}"><button class="x" data-sdel="${i}" aria-label="刪除時段">✕</button></div>`).join("") || `<div class="hint">還沒有時段，請新增</div>`;
-}
-$("#sSlots").addEventListener("change", e => { const i=e.target.dataset.si; if(i!=null && e.target.value) draftSlots[+i]=e.target.value; });
-$("#sSlots").addEventListener("click", e => { const b=e.target.closest("[data-sdel]"); if(b){ draftSlots.splice(+b.dataset.sdel,1); renderSlotEditor(); } });
-$("#sAddSlot").onclick = () => {
-  const last = draftSlots.at(-1) || "09:00"; const [h,m] = last.split(":").map(Number);
-  draftSlots.push(`${pad(Math.min(23,h+1))}:${pad(m)}`); renderSlotEditor();
-  $("#sSlots").lastElementChild?.querySelector("input")?.focus();
-};
-function openSettings(){
-  const c=C.config; draftSlots=[...C.slots]; renderSlotEditor();
-  $("#sAhead").value=c.monthsAhead; $("#sLine").value=c.lineId||""; $("#sIg").value=c.igId||"";
-  $("#sWeek").innerHTML = WD.map((w,i)=>`<label><input type="checkbox" value="${i}" ${c.closedWeekdays.includes(i)?"checked":""}>週${w}</label>`).join("");
-  $("#setModal").classList.add("show");
-}
-$("#setBtn").onclick = openSettings;
-$("#slotMgr").onclick = openSettings;
-$("#setOk").onclick = () => {
-  C.slots = sortTimes(draftSlots.filter(t=>/^\d{1,2}:\d{2}$/.test(t)));
-  Object.assign(C.config,{monthsAhead:Math.max(0,Math.min(12,+$("#sAhead").value||0)),
-    closedWeekdays:[...document.querySelectorAll("#sWeek input:checked")].map(x=>+x.value),
-    lineId:$("#sLine").value.trim(), igId:$("#sIg").value.trim()});
-  if(state.time && !C.slots.includes(state.time)) state.time = null;
-  $("#setModal").classList.remove("show"); markDirty(); renderAll(); toast("已套用，記得按「儲存並發佈」");
-};
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => {
-  if(m.id==="themeModal" || m.id==="logoModal") return;
   if(e.target.closest("[data-close]") || e.target===m) m.classList.remove("show");
 }));
-document.addEventListener("keydown", e => {
-  if(e.key!=="Escape") return;
-  document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"));
-});
-addEventListener("beforeunload", e => { if(dirty){ e.preventDefault(); e.returnValue=""; } });
+document.addEventListener("keydown", e => { if(e.key==="Escape") document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show")); });
 
 /* ===== 啟動 ===== */
 $("#yr").textContent = now.getFullYear();
@@ -337,12 +339,9 @@ $("#demoBar").hidden = !Store.demo;
   renderAll();
   if(/[?&]edit\b/.test(location.search)){
     const pw = Store.password.get();
-    if(!pw){ location.href = "admin.html"; return; }
-    try{
-      await Store.login(pw);
-      admin = true; document.body.classList.add("admin"); renderAll();
-      if(Store.demo) $("#admNote").textContent = "預覽模式：修改只存在這台電腦";
-    }catch{ Store.logout(); location.href = "admin.html"; }
+    if(!pw){ Editor.showLogin(startEdit); return; }
+    try{ await Store.login(pw); startEdit(); }
+    catch{ Store.logout(); Editor.showLogin(startEdit); }
   }
 })();
 }

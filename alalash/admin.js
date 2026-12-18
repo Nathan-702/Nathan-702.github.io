@@ -30,7 +30,7 @@ const RANGES = ["upcoming","today","past","all"];
 
 let all = [], filter = {status:"全部", range:"upcoming", q:""};
 
-$("#demoBar").hidden = $("#demoHint").hidden = !Store.demo;
+$("#demoBar").hidden = !Store.demo;
 if(Store.sheetUrl){ $("#sheetBtn").href = Store.sheetUrl; $("#sheetBtn").hidden = false; }
 
 /* 靜態文字 */
@@ -38,14 +38,9 @@ const staticEls = [...document.querySelectorAll("[data-k]")];
 const seedStatic = () => staticEls.forEach(el => { if(getP(C, el.dataset.k) === undefined) setP(C, el.dataset.k, el.textContent.trim()); });
 const fillStatic = () => staticEls.forEach(el => { const v=getP(C, el.dataset.k); if(v!==undefined) el.textContent = v; });
 
-async function login(p){
-  $("#loginMsg").textContent = "登入中…";
-  try{ await Store.login(p); $("#loginMsg").textContent=""; showDash(); }
-  catch(e){ $("#loginMsg").textContent = e.message || "登入失敗"; Store.logout(); }
-}
-$("#loginBtn").onclick = () => { const p=$("#pw").value; if(!p){ $("#loginMsg").textContent="請輸入密碼"; return; } login(p); };
-$("#pw").addEventListener("keydown", e => { if(e.key==="Enter") $("#loginBtn").click(); });
-$("#logoutBtn").onclick = () => { setEditing(false); Store.logout(); $("#dashView").hidden = true; $("#loginView").hidden = false; $("#pw").value=""; };
+const askLogin = () => Editor.showLogin(async () => { Editor.close(); await showDash(); }, "輸入管理員密碼，查看每一筆預約紀錄。");
+$("#openLogin").onclick = askLogin;
+$("#logoutBtn").onclick = () => { if(Editor.isEditing()) Editor.exit(); editing = false; Store.logout(); $("#dashView").hidden = true; $("#loginView").hidden = false; askLogin(); };
 $("#refreshBtn").onclick = () => load(true);
 
 async function showDash(){ $("#loginView").hidden = true; $("#dashView").hidden = false; await load(); }
@@ -64,7 +59,6 @@ function inRange(b){
 function renderControls(){
   $("#range").innerHTML = RANGES.map(r=>`<option value="${r}"${filter.range===r?" selected":""}>${esc(L("r_"+r))}</option>`).join("");
   $("#q").placeholder = L("search");
-  $("#optEdit").innerHTML = ["all","s0","s1","s2","s3","r_upcoming","r_today","r_past","r_all","search","notePh"].map(k=>E(k)).join("");
   Editor.applyEditable();
 }
 function render(){
@@ -148,43 +142,37 @@ async function seed(){
   await load();
 }
 
-/* ===== 編輯這一頁（文字、配色、字型、Logo） ===== */
-function markDirty(){ dirty = true; $("#saveBtn").classList.add("dirty"); }
-function setEditing(on){
-  editing = on; document.body.classList.toggle("admin", on);
-  Editor.applyEditable(); if(!$("#dashView").hidden) render();
+/* ===== 編輯這一頁（文字、配色、字型、Logo 都在右側面板） ===== */
+/* 下拉選單、狀態名稱、搜尋框這些不能直接點的文字，放在面板的「文字設定」分頁 */
+const OPT_KEYS = [["all","「全部」"],["s0","狀態：待確認"],["s1","狀態：已確認"],["s2","狀態：已完成"],["s3","狀態：已取消"],
+  ["r_upcoming","選單：今天以後"],["r_today","選單：只看今天"],["r_past","選單：已過的預約"],["r_all","選單：全部"],
+  ["search","搜尋框提示字"],["notePh","管理備註提示字"],["delConfirm","刪除確認文字"]];
+function textPanel(box){
+  box.innerHTML = `<div class="sp-sec"><div class="sp-note">網頁上看得到的文字直接點來改；下面這些是選單或提示字，沒辦法直接點，在這裡改。</div>
+    ${OPT_KEYS.map(([k,l])=>`<div class="fld"><label for="opt_${k}">${esc(l)}</label><input id="opt_${k}" data-opt="${k}" value="${esc(L(k))}"></div>`).join("")}</div>`;
+  box.addEventListener("input", e => { const k=e.target.dataset.opt; if(!k) return; setP(C, "a.L."+k, e.target.value); Editor.markDirty(); render(); });
 }
 Editor.init({
-  scope:"admin", getC:()=>C, isOn:()=>editing, markDirty,
-  onText:(el,k)=>{ if(/^a\.L\.(r_|search)/.test(k)){ $("#q").placeholder = L("search"); } }
-});
-$("#editPageBtn").onclick = () => setEditing(true);
-let leaveArmed = false;
-$("#doneBtn").onclick = () => {
-  if(dirty && !leaveArmed){ leaveArmed = true; setTimeout(()=>leaveArmed=false, 4000); toast("還有未儲存的修改，再按一次會放棄修改"); return; }
-  if(dirty){ location.reload(); return; }
-  setEditing(false);
-};
-$("#saveBtn").onclick = async () => {
-  const btn=$("#saveBtn"); btn.disabled=true; btn.textContent="儲存中…";
-  try{
+  scope:"admin", title:"編輯預約紀錄頁", getC:()=>C,
+  settings: textPanel, settingsLabel:"文字設定",
+  links:[["index.html","預約網站"]],
+  save: async () => {
     // 先拿最新的網站內容，只更新這頁負責的部分，避免蓋掉預約頁的修改
     let latest = {}; try{ latest = (await Store.publicData()).content || {}; }catch{}
     Object.assign(latest, {a:C.a, logo:C.logo, fonts:C.fonts});
     if(C.adminTheme) latest.adminTheme = C.adminTheme; else delete latest.adminTheme;
-    await Store.saveContent(latest); C = latest; dirty=false; btn.classList.remove("dirty");
-    render();
-    const miss = Editor.missingGlyphs();
-    toast(miss ? `已儲存。有 ${miss.n} 個字不在「${miss.name}」字型裡，重新上傳字型即可` : "已儲存！");
-  }catch(err){ toast(err.message); }
-  btn.disabled=false; btn.textContent="儲存並發佈";
-};
-addEventListener("beforeunload", e => { if(dirty){ e.preventDefault(); e.returnValue=""; } });
+    await Store.saveContent(latest); C = latest; render();
+  },
+  onExit: () => { editing = false; render(); }
+});
+$("#editPageBtn").onclick = () => { editing = true; Editor.enter(); render(); };
 
 /* ===== 啟動：套用網站的文字、配色、字型與 Logo ===== */
 (async () => {
   try{ C = (await Store.publicData()).content || {}; }catch{ C = {}; }
   seedStatic(); fillStatic(); Theme.apply(C, "admin"); renderControls();
-  if(Store.password.get()) login(Store.password.get());
+  const pw = Store.password.get();
+  if(pw){ try{ await Store.login(pw); await showDash(); return; }catch{ Store.logout(); } }
+  askLogin();
 })();
 }

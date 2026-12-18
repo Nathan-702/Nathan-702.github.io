@@ -32,7 +32,7 @@
 <header>
   <div class="wrap">
     <a href="#" class="logo"><span class="mk"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg></span><span data-k="t.brand">alalash beauty</span><small data-k="t.parentShort">豹豹自己工作室</small></a>
-    <nav><a href="#notice" data-sync="t.s6">預約須知</a><a href="#service" data-sync="t.s1">選擇服務項目</a><a href="#date" data-sync="t.s2">選擇日期與時段</a><a href="#info" data-sync="t.s3">填寫預約資料</a><a href="#pay" data-sync="t.s4">付款方式</a><a href="#contact"><span data-k="t.navContact">聯絡我們</span></a></nav>
+    <nav><a href="#notice"><span data-k="t.nav1">預約須知</span></a><a href="#service"><span data-k="t.nav2">服務項目</span></a><a href="#date"><span data-k="t.nav3">預約時段</span></a><a href="#info"><span data-k="t.nav4">預約資料</span></a><a href="#pay"><span data-k="t.nav5">付款方式</span></a><a href="#contact"><span data-k="t.navContact">聯絡我們</span></a></nav>
   </div>
 </header>
 
@@ -61,7 +61,7 @@
 
   <section id="date">
     <div class="sec-title"><span class="no">03</span><h2 data-k="t.s2">選擇日期與時段</h2><span class="en" data-k="t.s2en">Date &amp; Time</span></div>
-    <div class="adm-tip adm-only">管理員：點日期可看當天時段，點時段可以切換「已約滿」，也可以把整天設為公休。要新增、修改或刪除時段，按「管理時段」。</div>
+    <div class="adm-tip adm-only">管理員：點日期可看當天時段，點時段可以切換「已約滿」，也可以把整天設為公休。要新增、修改或刪除時段，按「新增／修改時段」。</div>
     <div class="booking">
       <div class="panel" data-f="date">
         <div class="cal-head">
@@ -80,7 +80,7 @@
         <div class="need">請選擇預約時段</div>
         <div class="adm-only" style="margin-top:16px">
           <button class="btn" id="dayToggle"></button>
-          <button class="btn" id="slotMgr">管理時段</button>
+          <button class="btn" id="slotMgr">新增／修改時段</button>
         </div>
       </div>
     </div>
@@ -140,7 +140,7 @@
       </a>
     </div>
     <div class="copy">© <span id="yr"></span> <span data-k="t.copy">alalash beauty · 豹豹自己工作室</span></div>
-    <a class="staff" href="admin.html">管理員登入</a>
+    <button class="staff" id="staffBtn" type="button">管理員登入</button>
   </div>
 </footer>
 
@@ -159,36 +159,6 @@
   </div>
 </div>
 
-<!-- 營業設定 / 時段管理 -->
-<div class="modal" id="setModal" role="dialog" aria-modal="true">
-  <div class="box">
-    <div class="en">settings</div>
-    <h3>營業設定</h3>
-    <div class="fld"><span class="lb">預約時段（可新增、修改、刪除）</span>
-      <div class="slot-edit" id="sSlots"></div>
-      <button class="btn" id="sAddSlot" style="margin-top:10px">＋ 新增時段</button>
-    </div>
-    <div class="fld"><span class="lb">每週公休</span><div class="wk" id="sWeek"></div></div>
-    <div class="fld"><label for="sAhead">開放預約到幾個月後</label><input id="sAhead" type="number" min="0" max="12"></div>
-    <div class="fld"><label for="sLine">LINE 官方帳號 ID（例：@abc1234）</label><input id="sLine" placeholder="@abc1234"></div>
-    <div class="fld"><label for="sIg">Instagram 帳號（不含 @）</label><input id="sIg" placeholder="alalash.beauty"></div>
-    <div class="row" style="margin-top:20px">
-      <button class="btn dark" id="setOk">套用</button>
-      <button class="btn" data-close>取消</button>
-    </div>
-  </div>
-</div>
-
-<div class="adminbar" role="region" aria-label="管理工具">
-  <div class="wrap">
-    <span class="tt">編輯網站<small id="admNote">點任何虛線框的文字即可修改</small></span>
-    <button id="setBtn">營業設定</button>
-    <button id="themeBtn">配色與字型</button>
-    <button id="logoBtn">更換 Logo</button>
-    <button class="save" id="saveBtn">儲存並發佈</button>
-    <button id="backBtn">回預約紀錄</button>
-  </div>
-</div>
 <div class="mbar" id="mbar"><div class="mt" id="mbarText"></div><button type="button" id="mbarGo">確認預約</button></div>
 <div class="toast" id="toast"></div>
 
