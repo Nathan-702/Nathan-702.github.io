@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>alalash beauty｜預約管理</title>
+<meta name="claude:search" content="alalash beauty 管理員專用的預約紀錄頁。輸入密碼後可看到每一筆客人預約，包含預約編號、日期時段、服務項目、姓名電話、匯款後五碼與備註，可依狀態篩選、搜尋、更改狀態並寫管理備註。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f5f2eb' stroke='%233d3a35' stroke-width='2'/%3E%3Cpath d='M15 30c9-9 25-9 34 0' fill='none' stroke='%233d3a35' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M19 27.5l-3-5M25.5 24.6l-1.6-5.6M32 23.8v-6M38.5 24.6l1.6-5.6M45 27.5l3-5' stroke='%233d3a35' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.login{max-width:380px;margin:12vh auto 0;text-align:center;padding:0 24px}
+.login .mark{width:72px;height:72px;margin:0 auto 14px;display:block}
+.login h1{font-family:"Noto Serif TC",serif;font-weight:400;letter-spacing:.3em;font-size:22px;margin-bottom:4px}
+.login .en{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--wood);letter-spacing:.2em;margin-bottom:28px}
+.login .msg{color:var(--accent);font-size:12.5px;min-height:1.4em;margin:10px 0}
+.login .back{display:inline-block;margin-top:24px;font-size:12px;color:var(--sub)}
+.dash{padding:36px 0 80px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.top h1{font-family:"Noto Serif TC",serif;font-weight:400;font-size:22px;letter-spacing:.25em;margin-right:auto}
+.top a.btn{display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.stat{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.stat .n{font-family:"Cormorant Garamond",serif;font-size:36px;line-height:1.1}
+.stat .l{font-size:12px;color:var(--sub);letter-spacing:.15em}
+.stat.hot .n{color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);padding:6px 14px;font-size:13px;background:var(--card);min-height:36px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip small{opacity:.7;margin-left:4px}
+.bar select,.bar input[type=search]{border:1px solid var(--line);background:var(--card);padding:7px 10px;font:inherit;font-size:14px;min-height:36px}
+.bar input[type=search]{flex:1;min-width:180px}
+.list{display:grid;gap:14px}
+.bk{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--wood)}
+.bk[data-s="待確認"]{border-left-color:var(--accent)}
+.bk[data-s="已完成"]{border-left-color:#8a9a7b}
+.bk[data-s="已取消"]{opacity:.6;border-left-color:#c9c2b6}
+.bk .hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px dashed var(--line)}
+.bk .when{font-family:"Noto Serif TC",serif;font-size:17px;letter-spacing:.1em}
+.bk .when b{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:400;margin-left:8px}
+.bk .who{font-size:15px}
+.bk .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.bk select{border:1px solid var(--line);background:var(--paper);padding:6px 8px;font:inherit;font-size:13px}
+.bk dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px;padding:16px 20px;font-size:13.5px}
+.bk dt{font-size:11px;color:var(--sub);letter-spacing:.15em}
+.bk dd{word-break:break-word;white-space:pre-line}
+.bk dd a{color:var(--admin);text-decoration:underline}
+.bk .wide{grid-column:1/-1}
+.bk textarea{border:1px solid var(--line);background:var(--paper);padding:8px 10px;font-size:14px;min-height:40px}
+.bk .del{font-size:12px;color:var(--sub);border:1px solid var(--line);padding:6px 10px}
+.bk .del.armed{color:#fff;background:var(--accent);border-color:var(--accent)}
+.empty{padding:48px;text-align:center;color:var(--sub);background:var(--card);border:1px dashed var(--line)}
+.sample{font-size:11px;color:var(--sub);margin-top:10px}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bk dl{grid-template-columns:1fr 1fr}
+  .bk .sp{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1"/>
+    <circle cx="32" cy="32" r="26.5" fill="none" stroke="currentColor" stroke-width=".5" opacity=".45"/>
+    <path d="M15 33c9-9 25-9 34 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M19 30.5l-3-5M25.5 27.6l-1.6-5.6M32 26.8v-6M38.5 27.6l1.6-5.6M45 30.5l3-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="32" cy="43" r="1.6" fill="#7d1a1d"/>
+  </symbol>
+</svg>
+<div class="demo" id="demoBar" hidden>預覽模式：顯示的是這台電腦瀏覽器裡的預約資料，連上 Google 試算表後才會是正式紀錄。</div>
+
+<!-- 登入 -->
+<div class="login" id="loginView">
+  <svg class="mark"><use href="#logo"/></svg>
+  <h1>預約管理</h1>
+  <div class="en">staff only</div>
+  <div class="fld" style="text-align:left"><label for="pw">管理員密碼</label><input id="pw" type="password" autocomplete="current-password"></div>
+  <div class="msg" id="loginMsg"></div>
+  <button class="btn dark" id="loginBtn" style="width:100%">登入</button>
+  <div class="sample" id="demoHint" hidden>預覽模式：輸入任何密碼都能進入</div>
+  <a class="back" href="index.html">← 回預約頁</a>
+</div>
+
+<!-- 後台 -->
+<div class="wrap dash" id="dashView" hidden>
+  <div class="top">
+    <h1>預約紀錄</h1>
+    <button class="btn" id="refreshBtn">重新整理</button>
+    <a class="btn" href="index.html?edit">編輯網站內容</a>
+    <a class="btn" id="sheetBtn" target="_blank" rel="noopener" hidden>開啟 Google 試算表</a>
+    <button class="btn" id="logoutBtn">登出</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <select id="range" aria-label="日期範圍">
+      <option value="upcoming">今天以後</option>
+      <option value="today">只看今天</option>
+      <option value="past">已過的預約</option>
+      <option value="all">全部</option>
+    </select>
+    <input type="search" id="q" placeholder="搜尋姓名、電話、預約編號、後五碼">
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
