@@ -16,10 +16,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* header */
 header{border-bottom:1px solid var(--line);background:var(--header);position:sticky;top:0;z-index:10}
-header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
-.logo{color:var(--title);display:flex;align-items:center;gap:10px;font-family:var(--f-deco);font-size:26px;font-weight:400;letter-spacing:.12em}
+header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:64px;gap:20px;padding-block:8px}
+.logo{color:var(--title);white-space:nowrap;flex:none;display:flex;align-items:center;gap:10px;font-family:var(--f-deco);font-size:26px;font-weight:400;letter-spacing:.12em}
 .logo small{font-family:var(--f-body);font-size:11px;color:var(--sub);margin-left:10px;letter-spacing:.2em}
-nav a{font-size:13px;color:var(--sub);margin-left:28px;transition:color .2s}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 18px;min-width:0}
+nav a{font-size:13px;color:var(--sub);transition:color .2s;white-space:nowrap}
+body.admin nav a[data-sync]{opacity:.7}
 nav a:hover{color:var(--accent)}
 
 /* hero */
@@ -150,7 +152,7 @@ body.admin [data-k]:focus{outline:2px solid var(--admin);background:rgba(74,107,
 body.admin .adminbar{display:block}
 body.admin{padding-bottom:64px}
 .adminbar .wrap{display:flex;align-items:center;gap:10px;min-height:56px;flex-wrap:wrap;padding-block:8px}
-.adminbar .tt{margin-right:auto;letter-spacing:.12em}
+.adminbar .tt{white-space:nowrap;margin-right:auto;letter-spacing:.12em}
 .adminbar .tt small{opacity:.8;margin-left:8px}
 .adminbar button{border:1px solid rgba(255,255,255,.6);padding:7px 14px;color:#fff;font-size:12.5px;letter-spacing:.1em}
 .adminbar button.save{background:#fff;color:var(--admin);border-color:#fff}
@@ -218,8 +220,8 @@ body.admin .slot:disabled.bk{cursor:pointer;color:var(--accent)}
   .modal .detail{padding:14px 16px;font-size:13px}
   .modal .row > *{flex:1;justify-content:center}
   .adminbar .wrap{gap:8px;min-height:52px}
-  .adminbar .tt{font-size:12px}
-  .adminbar .tt small{display:none}
+  .adminbar .tt{white-space:nowrap;font-size:12px}
+  .adminbar .tt{white-space:nowrap;display:none}
   .adminbar button{padding:9px 10px;font-size:12px}
   /* 底部預約列 */
   body:not(.admin) .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));align-items:center;gap:12px;transition:transform .25s}

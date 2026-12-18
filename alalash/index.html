@@ -32,7 +32,7 @@
 <header>
   <div class="wrap">
     <a href="#" class="logo"><span class="mk"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg></span><span data-k="t.brand">alalash beauty</span><small data-k="t.parentShort">豹豹自己工作室</small></a>
-    <nav><a href="#notice">預約須知</a><a href="#service">服務項目</a><a href="#date">預約時段</a><a href="#info">預約資料</a><a href="#pay">付款方式</a><a href="#contact">聯絡我們</a></nav>
+    <nav><a href="#notice" data-sync="t.s6">預約須知</a><a href="#service" data-sync="t.s1">選擇服務項目</a><a href="#date" data-sync="t.s2">選擇日期與時段</a><a href="#info" data-sync="t.s3">填寫預約資料</a><a href="#pay" data-sync="t.s4">付款方式</a><a href="#contact"><span data-k="t.navContact">聯絡我們</span></a></nav>
   </div>
 </header>
 
@@ -179,44 +179,6 @@
   </div>
 </div>
 
-<!-- 配色與字型 -->
-<div class="modal" id="themeModal" role="dialog" aria-modal="true">
-  <div class="box wide">
-    <div class="en">colors &amp; fonts</div>
-    <h3>配色與字型</h3>
-    <div class="fld"><span class="lb">配色組合（點一下套用，可再微調）</span><div class="presets" id="presets"></div></div>
-    <div class="fld"><span class="lb">每個元素的顏色</span><div class="colors" id="colors"></div></div>
-    <div class="fld"><span class="lb">字型</span><div id="fontRoles"></div></div>
-    <div class="fld"><span class="lb">上傳自己的字型（.ttf、.otf）</span>
-      <input type="file" id="fontFile" accept=".ttf,.otf,.ttc,font/ttf,font/otf" style="border:1px dashed var(--line);padding:10px;font-size:14px">
-      <div class="msg" id="fontMsg" style="text-align:left"></div>
-      <div class="ups" id="ups"></div>
-      <div class="note-s">上傳後會自動只保留網站用到的字，手機也能很快載入。之後若新增了字型裡沒有的字，重新上傳一次即可。<br>請確認字型授權允許「網頁嵌入使用」，一般只限電腦使用的授權不包含網站。</div>
-    </div>
-    <div class="row" style="margin-top:20px">
-      <button class="btn dark" id="themeOk">套用</button>
-      <button class="btn" id="themeReset">恢復預設</button>
-      <button class="btn" id="themeCancel">取消</button>
-    </div>
-  </div>
-</div>
-
-<!-- Logo -->
-<div class="modal" id="logoModal" role="dialog" aria-modal="true">
-  <div class="box">
-    <div class="en">logo</div>
-    <h3>更換 Logo</h3>
-    <div class="logo-prev" id="logoPrev"></div>
-    <input type="file" id="logoFile" accept="image/png,image/webp,image/svg+xml,image/gif" style="border:1px dashed var(--line);padding:10px;font-size:14px">
-    <div class="msg" id="logoMsg" style="margin-top:10px"></div>
-    <div class="note-s" style="text-align:left">只接受「已去背」（背景透明）的 PNG、WebP、SVG 圖片。JPG 沒辦法透明，請先去背再上傳。<br>去背方法：Canva 的「背景移除工具」、remove.bg 網站，或 iPhone 相簿長按主體「拷貝」後存成圖片。</div>
-    <div class="row" style="margin-top:18px">
-      <button class="btn" id="logoDefault">改回預設 Logo</button>
-      <button class="btn" data-close>關閉</button>
-    </div>
-  </div>
-</div>
-
 <div class="adminbar" role="region" aria-label="管理工具">
   <div class="wrap">
     <span class="tt">編輯網站<small id="admNote">點任何虛線框的文字即可修改</small></span>
@@ -230,6 +192,7 @@
 <div class="mbar" id="mbar"><div class="mt" id="mbarText"></div><button type="button" id="mbarGo">確認預約</button></div>
 <div class="toast" id="toast"></div>
 
+<script src="editor.js"></script>
 <script src="booking.js"></script>
 </body>
 </html>

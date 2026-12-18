@@ -88,11 +88,15 @@
 
   window.Theme = {
     COLORS, PRESETS, FONTS, ROLES, DEFAULT_THEME,
-    get(content){ return {...DEFAULT_THEME, ...(content?.theme||{}), colors:{...DEFAULT_THEME.colors, ...(content?.theme?.colors||{})}, fonts:{...DEFAULT_THEME.fonts, ...(content?.theme?.fonts||{})}}; },
-    apply(content){
-      const t = this.get(content);
+    // scope：site＝預約網站，admin＝預約紀錄頁（沒有另外設定時跟預約網站一樣）
+    get(content, scope){
+      const src = (scope==="admin" && content?.adminTheme) ? content.adminTheme : (content?.theme||{});
+      return {...DEFAULT_THEME, ...src, colors:{...DEFAULT_THEME.colors, ...(src.colors||{})}, fonts:{...DEFAULT_THEME.fonts, ...(src.fonts||{})}};
+    },
+    apply(content, scope){
+      const t = this.get(content, scope);
       setVars(t, content?.fonts);
-      ls.set(CACHE, JSON.stringify({theme:t, fonts:(content?.fonts||[]).map(({id})=>({id}))}));
+      ls.set(CACHE + (scope==="admin"?"_admin":""), JSON.stringify({theme:t, fonts:(content?.fonts||[]).map(({id})=>({id}))}));
       loadUploads(t, content?.fonts);
       loadLogo(content);
     },
@@ -101,5 +105,6 @@
   };
 
   // 先用上次看到的配色，等資料載入後再更新
-  try { const c = JSON.parse(ls.get(CACHE)); if (c) setVars(c.theme, c.fonts); else setVars(DEFAULT_THEME, []); } catch { setVars(DEFAULT_THEME, []); }
+  const SCOPE = /admin\.html/.test(location.pathname) ? "_admin" : "";
+  try { const c = JSON.parse(ls.get(CACHE + SCOPE)); if (c) setVars(c.theme, c.fonts); else setVars(DEFAULT_THEME, []); } catch { setVars(DEFAULT_THEME, []); }
 })();
