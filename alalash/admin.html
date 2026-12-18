@@ -18,7 +18,7 @@
 .login .en{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--wood);letter-spacing:.2em;margin-bottom:28px}
 .login .msg{color:var(--accent);font-size:12.5px;min-height:1.4em;margin:10px 0}
 .login .back{display:inline-block;margin-top:24px;font-size:12px;color:var(--sub)}
-.dash{padding:36px 0 80px}
+.dash{padding-top:32px;padding-bottom:80px}
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
 .top h1{font-family:"Noto Serif TC",serif;font-weight:400;font-size:22px;letter-spacing:.25em;margin-right:auto}
 .top a.btn{display:inline-block}
@@ -56,7 +56,20 @@
 .empty{padding:48px;text-align:center;color:var(--sub);background:var(--card);border:1px dashed var(--line)}
 .sample{font-size:11px;color:var(--sub);margin-top:10px}
 @media (max-width:760px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash{padding-top:20px}
+  .top{gap:8px;margin-bottom:18px}
+  .top h1{width:100%;font-size:20px}
+  .top .btn{flex:1;padding:10px 6px;font-size:12px;text-align:center;letter-spacing:.05em}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+  .stat{padding:12px 14px}.stat .n{font-size:28px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}
+  .chip{flex:none}
+  .bar select,.bar input[type=search],.bk select,.bk textarea{font-size:16px}
+  .bar select{flex:1}
+  .bk .hd{padding:12px 14px;gap:6px 12px}
+  .bk dl{padding:14px;gap:10px 16px}
+  .bk .del{padding:9px 12px}
+  .bk select{padding:8px}
   .bk dl{grid-template-columns:1fr 1fr}
   .bk .sp{margin-left:0;width:100%}
 }
@@ -104,7 +117,7 @@
       <option value="past">已過的預約</option>
       <option value="all">全部</option>
     </select>
-    <input type="search" id="q" placeholder="搜尋姓名、電話、預約編號、後五碼">
+    <input type="search" id="q" placeholder="搜尋姓名、電話、編號">
   </div>
   <div class="list" id="list"></div>
 </div>

@@ -46,6 +46,7 @@ const getP = (o,p) => p.split(".").reduce((a,k)=>a==null?a:a[k], o);
 const setP = (o,p,v) => { const ks=p.split("."); const last=ks.pop(); ks.reduce((a,k)=>a[k]??=({}),o)[last]=v; };
 const merge = (d,s) => { for(const k in s){ if(s[k] && typeof s[k]==="object" && !Array.isArray(s[k]) && d[k] && typeof d[k]==="object" && !Array.isArray(d[k])) merge(d[k],s[k]); else d[k]=s[k]; } return d; };
 const sortTimes = a => [...new Set(a)].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true}));
+const isPhone = () => matchMedia("(max-width:760px)").matches;
 const smooth = () => matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth";
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),2800); }
 
@@ -117,6 +118,7 @@ $("#next").onclick = () => { view.setMonth(view.getMonth()+1); renderCal(); };
 $("#calendar").addEventListener("click", e => {
   const b = e.target.closest("[data-d]"); if(!b) return;
   state.date = b.dataset.d; state.time = null; renderCal(); renderSlots(); renderSummary(); clearMiss("date");
+  if(isPhone()) F("time").scrollIntoView({behavior:smooth(), block:"start"});
 });
 
 /* ===== 時段 ===== */
@@ -176,6 +178,9 @@ function renderSummary(){
   const e='<span class="empty">尚未選擇</span>';
   $("#summary").innerHTML = [["服務項目",svcNames()],["預約日期",dateText()],["預約時段",state.time],["付款方式",C.pay.name],["訂金",`NT$ ${C.pay.deposit}`]]
     .map(([k,v])=>`<div><b>${k}</b>${v?esc(v):e}</div>`).join("");
+  const n = state.services.size;
+  const when = state.date ? `${dateText().replace(/^\d+\//,"")} ${state.time||"未選時段"}` : "未選日期";
+  $("#mbarText").innerHTML = n ? `<b>${esc(svcNames())}</b>${esc(when)}` : `<b>尚未選擇服務項目</b>選好後按右邊送出`;
 }
 
 /* ===== 必填檢查：沒填的會提醒並自動跳到那一格 ===== */
@@ -236,6 +241,12 @@ $("#submit").onclick = async () => {
   btn.disabled = false; btn.textContent = "確認預約";
 };
 async function refreshTaken(){ try{ taken = (await Store.publicData()).taken; }catch{} }
+
+/* 手機底部預約列：看到「確認預約」區塊時自動收起 */
+$("#mbarGo").onclick = () => $("#submit").click();
+const mbarIO = new IntersectionObserver(es => es.forEach(en => $("#mbar").classList.toggle("hide", en.isIntersecting)));
+mbarIO.observe($("#confirm"));
+mbarIO.observe($("footer"));
 
 /* ===== 連結 ===== */
 function renderLinks(){

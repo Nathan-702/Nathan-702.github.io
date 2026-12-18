@@ -166,18 +166,66 @@ body.admin .slot:disabled.bk{cursor:pointer;color:var(--accent)}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--wood);outline-offset:2px}
 
+/* 手機底部預約列 */
+.mbar{display:none}
 @media (max-width:760px){
   nav{display:none}
+  header .wrap{height:56px}
   header .logo{font-size:21px;white-space:nowrap}
   header .logo small{display:none}
   .mark{width:32px;height:32px}
-  .hero{padding:64px 0 48px}.hero h1{font-size:26px;letter-spacing:.25em}
-  .services{grid-template-columns:1fr 1fr}
-  .booking{grid-template-columns:1fr}
-  .form{grid-template-columns:1fr}
+  .wrap{padding:0 18px}
+  .hero{padding:44px 0 24px}.hero h1{font-size:26px;letter-spacing:.25em;margin:12px 0 14px}
+  .hero .en{font-size:15px}.hero p{font-size:13px}
+  .hero .rule{height:28px;margin-top:22px}
+  section{padding:34px 0}
+  .sec-title{margin-bottom:20px;gap:12px}
+  .sec-title .no{font-size:24px}.sec-title h2{font-size:18px;letter-spacing:.2em}
   .sec-title .en{display:none}
+  /* 服務項目改成精簡橫條 */
+  .services{grid-template-columns:1fr;gap:10px}
+  .svc{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:14px;align-items:start;padding:16px 16px 14px}
+  .svc .ic-btn{grid-column:1;grid-row:1/4}
+  .svc .ic{width:30px;height:30px;margin:2px 0 0}
+  .svc h3{grid-column:2;grid-row:1;font-size:16px;letter-spacing:.15em}
+  .svc .en{grid-column:2;grid-row:2;font-size:12px}
+  .svc p{grid-column:2/4;grid-row:3;margin-top:4px;font-size:12.5px;line-height:1.75}
+  .svc .dur{grid-column:3;grid-row:1;border:0;padding:0;margin:2px 0 0;font-size:12px;color:var(--sub);white-space:nowrap}
+  .svc.on .dur{color:var(--accent)}
+  .svc.on::after{top:auto;bottom:10px;right:14px}
+  body.admin .svc{padding-right:44px}
+  .booking{grid-template-columns:1fr;gap:14px}
+  .panel{padding:18px 14px}
+  .cal-head .m{font-size:16px;letter-spacing:.12em}
+  .cal-head .m small{display:none}
+  .cal-nav{width:44px;height:44px;font-size:18px}
+  .day{font-size:17px}
+  .slots{gap:8px}
+  .slot{padding:11px 0;font-size:18px}
+  .form{grid-template-columns:1fr;gap:16px}
+  .deposit{gap:6px 12px}
+  .pay-detail{padding:16px 16px}
+  .pay-detail .f5{max-width:none}
+  .summary{padding:16px}
+  .submit{width:100%;padding:16px 0}
+  footer{padding:44px 0 24px;margin-top:20px}
+  .staff{padding:12px 16px}
+  .modal{padding:12px}
+  .modal .box{padding:30px 20px 24px}
+  .modal .detail{padding:14px 16px;font-size:13px}
+  .modal .row > *{flex:1;justify-content:center}
+  .adminbar .wrap{gap:8px;min-height:52px}
+  .adminbar .tt{font-size:12px}
+  .adminbar .tt small{display:none}
+  .adminbar button{padding:9px 10px;font-size:12px}
+  /* 底部預約列 */
+  body:not(.admin) .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(251,250,246,.97);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));align-items:center;gap:12px;transition:transform .25s}
+  .mbar.hide{transform:translateY(110%)}
+  .mbar .mt{flex:1;font-size:12.5px;line-height:1.6;color:var(--sub);overflow:hidden}
+  .mbar .mt b{color:var(--ink);font-weight:400;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar button{background:var(--ink);color:var(--paper);padding:12px 18px;font-size:13px;letter-spacing:.2em;flex:none}
+  body:not(.admin){padding-bottom:72px}
 }
-@media (max-width:420px){.services{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* logo */
@@ -201,3 +249,4 @@ footer .logo{justify-content:center}
 .slot-edit .x{position:static;flex:none}
 .busy{opacity:.6;pointer-events:none}
 .demo{background:#efe6d2;color:#7a6a4f;font-size:12px;text-align:center;padding:8px 16px;letter-spacing:.08em}
+input::placeholder,textarea::placeholder{color:#bdb5a7;opacity:1}
